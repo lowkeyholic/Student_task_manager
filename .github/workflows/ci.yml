@@ -1,0 +1,30 @@
+
+name: Student Task Manager CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required project files
+        run: |
+          test -f README.md
+          test -f .gitignore
+          test -f .githooks/pre-commit
+          echo "Required files are present."
+
+      - name: Validate JavaScript syntax
+        run: |
+          find . -name "*.js" -not -path "./.git/*" -print0 | xargs -0 -r -n1 node --check
+          echo "JavaScript syntax validation completed."

@@ -1,0 +1,28 @@
+#!/bin/sh
+
+echo "Checking staged files..."
+
+ERROR=0
+
+# 1. STYLE CHECK: Look for trailing spaces
+if ! git diff --cached --check; then
+    echo "ERROR: Remove trailing spaces from staged files."
+    ERROR=1
+fi
+
+# Get staged changes
+STAGED_DIFF=$(git diff --cached --unified=0)
+
+# 2. LINT CHECK: Look for actual TODO comments
+if printf '%s\n' "$STAGED_DIFF" | grep -nE '^\+[^+].*(//|/\*|<!--|#[[:space:]])[[:space:]]*TODO'; then
+    echo "ERROR: Remove TODO comments from staged files."
+    ERROR=1
+fi
+
+if [ "$ERROR" -eq 1 ]; then
+    echo "Commit blocked! Fix the errors above."
+    exit 1
+fi
+
+echo "All checks passed!"
+exit 0
